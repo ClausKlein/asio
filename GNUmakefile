@@ -89,7 +89,6 @@ distclean:  ## Remove build directory
 workflow: CMakePresets.json ## Build unix workflow release preset
 	cmake --preset linux-${PRESET} -D CMAKE_CXX_STANDARD=26 \
 		-D ASIO_IMPORT_STD=ON \
-		-D ASIO_ENABLE_SSL=ON \
 		-D CMAKE_CXX_STDLIB_MODULES_JSON=${CMAKE_CXX_STDLIB_MODULES_JSON} \
 		--fresh --log-level=VERBOSE -Wdev
 		#
