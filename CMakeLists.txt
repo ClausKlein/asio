@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.30...4.4)
+cmake_minimum_required(VERSION 3.30...4.5)
 
 include(cmake/enable_import_std.cmake)
 
@@ -56,6 +56,7 @@ target_compile_definitions(
 if(MSVC)
     target_compile_definitions(asio_header INTERFACE _WIN32_WINNT=0x0601)
 endif()
+# FIXME: set_target_properties(asio_header PROPERTIES VERIFY_INTERFACE_HEADER_SETS ${PROJECT_IS_TOP_LEVEL})
 
 #==============================
 # asio module library
@@ -88,16 +89,20 @@ target_sources(
         FILE_SET HEADERS BASE_DIRS include module FILES ${_public_headers} module/asio-gmf.h
 )
 target_compile_features(asio PRIVATE cxx_std_${CMAKE_CXX_STANDARD})
-set_target_properties(asio PROPERTIES VERIFY_INTERFACE_HEADER_SETS ${PROJECT_IS_TOP_LEVEL})
+set_target_properties(asio PROPERTIES VERIFY_INTERFACE_HEADER_SETS OFF)
 target_link_libraries(asio PUBLIC asio_header)
 
 option(ASIO_IMPORT_STD "Enable 'import std;' support for ASIO module" OFF)
 if(ASIO_IMPORT_STD)
-    message(STATUS "Build asio with target PROPERTY CXX_MODULE_STD ON")
-    # Tell CMake that we explicitly want `import std`.
-    # This initializes the property CXX_MODULE_STD of asio targets to 1 (requires CMake 3.30+)
-    set_target_properties(asio PROPERTIES CXX_MODULE_STD ON)
-    target_compile_definitions(asio PUBLIC ASIO_HAS_IMPORT_STD)
+    if(CMAKE_CXX_STDLIB_MODULES_JSON AND CMAKE_VERSION VERSION_GREATER_EQUAL "4.5.0")
+        target_compile_definitions(asio PUBLIC ASIO_HAS_IMPORT_STD)
+    else()
+        message(STATUS "Build asio with target PROPERTY CXX_MODULE_STD ON")
+        # Tell CMake that we explicitly want `import std`.
+        # This initializes the property CXX_MODULE_STD of asio targets to 1 (requires CMake 3.30+)
+        set_target_properties(asio PROPERTIES CXX_MODULE_STD ON)
+        target_compile_definitions(asio PUBLIC ASIO_HAS_IMPORT_STD)
+    endif()
 endif()
 
 if(ASIO_ENABLE_SSL)

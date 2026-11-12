@@ -32,7 +32,7 @@ if(ASIO_IMPORT_STD)
     endif()
 
     # 3. Ensure required C++ standard is set
-    if(CMAKE_CXX_STANDARD VERSION_LESS 23)
+    if(CMAKE_CXX_STANDARD VERSION_LESS 23 AND CMAKE_VERSION VERSION_LESS "4.5.0")
         message(
             WARNING
             "import std requires C++23 but have ${CMAKE_CXX_STANDARD}. Overriding CMAKE_CXX_STANDARD to 23..."

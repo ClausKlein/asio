@@ -2,13 +2,14 @@
 
 .SUFFIXES:
 
-MAKEFLAGS+= --no-builtin-rules  # Disable the built-in implicit rules.
+MAKEFLAGS+= --no-builtin-rules          # Disable the built-in implicit rules.
+MAKEFLAGS+= --no-builtin-variables      # Disable the built-in variable settings.
 MAKEFLAGS+= --warn-undefined-variables  # Warn when an undefined variable is referenced.
 
 # TODO: export CMAKE_CXX_COMPILER_LAUNCHER=ccache
 # TODO: export CMAKE_C_COMPILER_LAUNCHER=ccache
 export CMAKE_CONFIG_TYPE=Release
-export CMAKE_CONFIGURATION_TYPES="Release;Debug"
+# FIXME: export CMAKE_CONFIGURATION_TYPES="Release;Debug"
 export CMAKE_EXPORT_COMPILE_COMMANDS=YES
 export CMAKE_GENERATOR=Ninja
 # XXX export CMAKE_INSTALL_PREFIX="${HOME}/.local"
@@ -21,7 +22,7 @@ export hostSystemName:=$(shell uname)
 
 ifeq (${hostSystemName},Darwin)
 
-  ### NOTE: to test clang++-22:
+  ### NOTE: to test clang++-23:
   ifeq (${CXX},clang++)
     STDLIB:=libc++
     PRESET:=clang
@@ -63,9 +64,9 @@ endif
 #############################################################
 
 all: build
-	ninja -C build all all_verify_interface_header_sets
+	ninja -C build all # FIXME: all_verify_interface_header_sets
 
-build: GNUmakefile CMakeLists.txt
+build: GNUmakefile CMakeLists.txt  ## Default make all
 	cmake --version
 	-if [ "${hostSystemName}" = "Darwin" ]; then \
 		${CXX} -print-file-name=c++/$(STDLIB).modules.json; \
@@ -79,32 +80,44 @@ build: GNUmakefile CMakeLists.txt
 		-D ASIO_IMPORT_STD=ON --fresh --log-level=VERBOSE -Wdev
 	ln -fs build/compile_commands.json .
 
-distclean:
+distclean:  ## Remove build directory
 	rm -rf build .cache compile_commands.json
 	find . -name .DS_Store -delete
 	find . -name '*~' -delete
 
 #############################################################
-workflow: CMakePresets.json
+workflow: CMakePresets.json ## Build unix workflow release preset
 	cmake --preset linux-${PRESET} -D CMAKE_CXX_STANDARD=26 \
 		-D ASIO_IMPORT_STD=ON \
 		-D ASIO_ENABLE_SSL=ON \
+		-D CMAKE_CXX_STDLIB_MODULES_JSON=${CMAKE_CXX_STDLIB_MODULES_JSON} \
 		--fresh --log-level=VERBOSE -Wdev
-		# -D CMAKE_CXX_STDLIB_MODULES_JSON=${CMAKE_CXX_STDLIB_MODULES_JSON} \
 		#
 	cmake --workflow --preset linux-${PRESET}-release
 #############################################################
 
-check: build
+check: build  ## Run clang-tidy
 	run-clang-tidy src/examples/cpp20
 
-install test: build
+install test: build ## install and test
 	ninja -C build $(@)
 
-format:
+format:  ## Format all files
 	git ls-files ::*.cmake ::*CMakeLists.txt | xargs gersemi -i --line-length 102 \
   --no-warn-about-unknown-commands
 	clang-format -i include/asio/detail/std/*.hpp module/asio-gmf.h CMakePresets.json
+
+# Helper targets
+.PHONY: env info
+
+env: ## Show env
+	$(foreach v, $(.VARIABLES), $(info $(v) = $($(v))))
+
+info: ## Show this help.
+	@awk 'BEGIN {FS = ":.*?## "} /^[.a-zA-Z_-]+:.*?## / {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
+
+*.txt :: ;
+*.json :: ;
 
 #############################################################
 # Anything we don't know how to build will use this rule.

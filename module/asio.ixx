@@ -55,9 +55,10 @@ export {
 #endif
 
 // FIXME: g++-15 error: sorry, unimplemented: private module fragment
-#ifndef __GNUC__
-module :private;
-#endif
+// TODO: clang++ error: module directive lines are not allowed on lines controlled by preprocessor conditionals
+// XXX #ifndef __GNUC__
+// XXX module :private;
+// XXX #endif
 
 #include "asio/impl/src.hpp"
 #if defined(ASIO_USE_SSL)

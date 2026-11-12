@@ -30,10 +30,11 @@
       "cacheVariables": {
         "ASIO_IMPORT_STD": true,
         "ASIO_BUILD_EXAMPLES": true,
+        "CMAKE_CONFIGURATION_TYPES": "Release;Debug",
         "CMAKE_CXX_EXTENSIONS": false,
         "CMAKE_CXX_SCAN_FOR_MODULES": true,
+        "CMAKE_CXX_STANDARD_REQUIRED": true,
         "CMAKE_CXX_STANDARD": "23",
-        "CMAKE_CXX_STANDARD_REQUIRED": false,
         "CMAKE_EXPORT_COMPILE_COMMANDS": true,
         "CMAKE_INSTALL_MESSAGE": "LAZY",
         "CMAKE_SKIP_TEST_ALL_DEPENDENCY": false
@@ -103,8 +104,8 @@
       "displayName": "Linux GCC",
       "description": "Base configuration for Linux using GCC",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "gcc",
-        "CMAKE_CXX_COMPILER": "g++"
+        "_CMAKE_C_COMPILER": "gcc",
+        "_CMAKE_CXX_COMPILER": "g++"
       }
     },
     {
@@ -116,8 +117,8 @@
       "displayName": "Clang",
       "description": "Base configuration for Clang",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++",
+        "_CMAKE_C_COMPILER": "clang",
+        "_CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_CXX_FLAGS": "-stdlib=libc++",
         "CMAKE_EXE_LINKER_FLAGS": "-lc++abi",
         "CMAKE_SHARED_LINKER_FLAGS": "-lc++abi"
