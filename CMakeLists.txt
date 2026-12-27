@@ -49,14 +49,12 @@ target_sources(asio_header INTERFACE FILE_SET HEADERS BASE_DIRS include FILES ${
 target_compile_features(asio_header INTERFACE cxx_std_23)
 target_compile_definitions(
     asio_header
-    INTERFACE ASIO_DISABLE_BOOST_CONTEXT_FIBER ASIO_STANDALONE
-    # FIXME: some of the examples and tests still use deprecated interfaces! CK
-    # TODO(CK): ASIO_NO_DEPRECATED
+    INTERFACE ASIO_DISABLE_BOOST_CONTEXT_FIBER ASIO_NO_DEPRECATED ASIO_STANDALONE
 )
 if(MSVC)
     target_compile_definitions(asio_header INTERFACE _WIN32_WINNT=0x0601)
 endif()
-# FIXME: set_target_properties(asio_header PROPERTIES VERIFY_INTERFACE_HEADER_SETS ${PROJECT_IS_TOP_LEVEL})
+# XXX NO! set_target_properties(asio_header PROPERTIES VERIFY_INTERFACE_HEADER_SETS ${PROJECT_IS_TOP_LEVEL})
 
 #==============================
 # asio module library
@@ -64,14 +62,14 @@ endif()
 file(GLOB_RECURSE _asio_headers "include/asio/*.hpp")
 list(FILTER _asio_headers EXCLUDE REGEX [=[.*/spawn.*\.hpp]=])
 
-# FIXME: some header in include/asio/detail fails VERIFY_INTERFACE_HEADER_SETS!
+# NOTE: some header in include/asio/detail fails VERIFY_INTERFACE_HEADER_SETS!
 # NOTE: we need them installed, but we used them install with asio_header INTERFACE! CK
 set(_public_headers include/asio.hpp ${_asio_headers})
 list(FILTER _public_headers EXCLUDE REGEX [=[.*/detail/.*\.hpp]=])
 list(FILTER _public_headers EXCLUDE REGEX [=[.*/impl/.*\.hpp]=])
 
 # Optional SSL support (can be controlled via -DASIO_ENABLE_SSL=OFF to disable)
-option(ASIO_ENABLE_SSL "Enable SSL support for ASIO module" ON)
+option(ASIO_ENABLE_SSL "Enable SSL support for ASIO module" OFF)
 if(NOT ASIO_ENABLE_SSL)
     list(FILTER _public_headers EXCLUDE REGEX [=[.*/ssl.*\.hpp]=])
 endif()
@@ -89,14 +87,23 @@ target_sources(
         FILE_SET HEADERS BASE_DIRS include module FILES ${_public_headers} module/asio-gmf.h
 )
 target_compile_features(asio PRIVATE cxx_std_23)
-set_target_properties(asio PROPERTIES VERIFY_INTERFACE_HEADER_SETS OFF)
-target_link_libraries(asio PUBLIC asio_header)
+set_target_properties(asio PROPERTIES VERIFY_INTERFACE_HEADER_SETS ON)
+# XXX NO! target_link_libraries(asio PUBLIC asio_header)
+target_compile_definitions(
+    asio
+    PUBLIC #
+        ASIO_DISABLE_BOOST_CONTEXT_FIBER
+        ASIO_NO_DEPRECATED
+        ASIO_STANDALONE
+)
 
 option(ASIO_IMPORT_STD "Enable 'import std;' support for ASIO module" OFF)
 if(ASIO_IMPORT_STD AND CMAKE_CXX_STDLIB_MODULES_JSON)
     target_compile_definitions(asio PRIVATE ASIO_HAS_IMPORT_STD)
-    # NOTE: Errors with ASIO_ENABLE_SSL CK!
-    # FIXME: target_compile_definitions(asio PRIVATE ASIO_ATTACH_TO_GLOBAL_MODULE)
+    if(NOT ASIO_ENABLE_SSL)
+        # TODO(CK): Errors with ASIO_ENABLE_SSL
+        target_compile_definitions(asio PRIVATE ASIO_ATTACH_TO_GLOBAL_MODULE)
+    endif()
 endif()
 
 if(ASIO_ENABLE_SSL)

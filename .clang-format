@@ -10,6 +10,7 @@ Language: Cpp
 AccessModifierOffset: -2
 ContinuationIndentWidth: 2
 IndentWidth: 2
+PPIndentWidth: 1
 Standard: Auto
 #
 ### see BinPack... too
@@ -56,13 +57,14 @@ BinPackArguments: false
 BinPackLongBracedList: false
 BinPackParameters: AlwaysOnePerLine
 #
-# TBD: AlwaysBreakTemplateDeclarations: MultiLine
+# TBD: BreakTemplateDeclarations: MultiLine
+BreakTemplateDeclarations: Leave
 BreakBeforeInheritanceComma: true
 BreakConstructorInitializers: BeforeColon
 BreakInheritanceList: BeforeColon
 #
 # We should only use 80 columns!
-ColumnLimit: 99
+ColumnLimit: 80
 #
 DerivePointerAlignment: true
 FixNamespaceComments: true

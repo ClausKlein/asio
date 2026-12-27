@@ -1,5 +1,8 @@
 module;
 
+#include <cstddef> // offsetof
+#include <string.h> // strerror_r
+
 #include "asio-gmf.h"
 
 #ifdef _MSC_VER
@@ -50,6 +53,8 @@ export {
 #endif
 } // export
 
+#include "asio/impl/src.hpp"
+
 #ifdef ASIO_ATTACH_TO_GLOBAL_MODULE
 } // extern "C++"
 #endif
@@ -59,8 +64,8 @@ export {
 // XXX #ifndef __GNUC__
 // XXX module :private;
 // XXX #endif
+// XXX #include "asio/impl/src.hpp"
 
-#include "asio/impl/src.hpp"
 #if defined(ASIO_USE_SSL)
 #	include "asio/ssl/impl/src.hpp"
 #endif
