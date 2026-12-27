@@ -94,6 +94,7 @@ target_compile_definitions(
     PUBLIC #
         ASIO_DISABLE_BOOST_CONTEXT_FIBER
         ASIO_NO_DEPRECATED
+        ASIO_SEPARATE_COMPILATION
         ASIO_STANDALONE
 )
 
