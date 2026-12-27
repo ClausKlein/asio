@@ -8,8 +8,8 @@
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
 //
 
-// TODO(CK): test ASIO_ATTACH_TO_GLOBAL_MODULE
-#include "asio.hpp"
+// TODO(CK): test if ASIO_ATTACH_TO_GLOBAL_MODULE works!
+// XXX #include "asio.hpp"
 
 #ifdef ASIO_USE_IMPORT_STD
 import asio;
