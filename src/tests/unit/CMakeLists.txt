@@ -158,10 +158,10 @@ add_test(
 add_test(
     NAME find-package-test
     COMMAND
-        ${CMAKE_CTEST_COMMAND} # --verbose
-        --output-on-failure -C $<CONFIG> --build-and-test "${CMAKE_SOURCE_DIR}/src/examples"
-        "${CMAKE_CURRENT_BINARY_DIR}/find-package-test" --build-generator
-        "Ninja" # XXX ${CMAKE_GENERATOR}
+        ${CMAKE_CTEST_COMMAND} -C $<CONFIG> --build-and-test #
+        "${CMAKE_SOURCE_DIR}/src/examples" #
+        "${CMAKE_CURRENT_BINARY_DIR}/find-package-test" #
+        --build-generator ${CMAKE_GENERATOR} #
         --build-makeprogram ${CMAKE_MAKE_PROGRAM} #
         --build-options #
         "-D ASIO_IMPORT_STD=${ASIO_IMPORT_STD}" #
@@ -172,5 +172,6 @@ add_test(
         "-D CMAKE_CXX_STANDARD=${CMAKE_CXX_STANDARD}"
         "-D CMAKE_CXX_STANDARD_REQUIRED=${CMAKE_CXX_STANDARD_REQUIRED}"
         "-D CMAKE_CXX_STDLIB_MODULES_JSON=${CMAKE_CXX_STDLIB_MODULES_JSON}"
-        "-D CMAKE_PREFIX_PATH=${CMAKE_BINARY_DIR}/stagedir"
+        "-D CMAKE_PREFIX_PATH=${CMAKE_BINARY_DIR}/stagedir" #
+        --test-command ${CMAKE_CTEST_COMMAND} -C $<CONFIG> --output-on-failure --no-tests=error
 )

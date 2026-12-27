@@ -77,7 +77,7 @@ build: GNUmakefile CMakeLists.txt  ## Default make all
 		-D CMAKE_CXX_STANDARD=26 -D CMAKE_CXX_EXTENSIONS=NO -D CMAKE_CXX_STANDARD_REQUIRED=YES \
 		-D CMAKE_CXX_STDLIB_MODULES_JSON=${CMAKE_CXX_STDLIB_MODULES_JSON} \
 		-D CMAKE_SKIP_TEST_ALL_DEPENDENCY=NO \
-		-D ASIO_IMPORT_STD=ON --fresh --log-level=VERBOSE -Wdev
+		-D ASIO_IMPORT_STD=ON --fresh --log-level=VERBOSE -Wauthor
 	ln -fs build/compile_commands.json .
 
 distclean:  ## Remove build directory
@@ -90,7 +90,7 @@ workflow: CMakePresets.json ## Build unix workflow release preset
 	cmake --preset linux-${PRESET} -D CMAKE_CXX_STANDARD=26 \
 		-D ASIO_IMPORT_STD=ON \
 		-D CMAKE_CXX_STDLIB_MODULES_JSON=${CMAKE_CXX_STDLIB_MODULES_JSON} \
-		--fresh --log-level=VERBOSE -Wdev
+		--fresh --log-level=VERBOSE -Wauthor
 		#
 	cmake --workflow --preset linux-${PRESET}-release
 #############################################################

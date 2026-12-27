@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.30...4.5)
+cmake_minimum_required(VERSION 4.5)
 
 include(cmake/enable_import_std.cmake)
 
@@ -46,7 +46,7 @@ file(GLOB_RECURSE _asio_implementation "include/asio/*.hpp" "include/asio/*.ipp"
 add_library(asio_header INTERFACE)
 add_library(asio::asio_header ALIAS asio_header)
 target_sources(asio_header INTERFACE FILE_SET HEADERS BASE_DIRS include FILES ${_asio_implementation})
-target_compile_features(asio_header INTERFACE cxx_std_${CMAKE_CXX_STANDARD})
+target_compile_features(asio_header INTERFACE cxx_std_23)
 target_compile_definitions(
     asio_header
     INTERFACE ASIO_DISABLE_BOOST_CONTEXT_FIBER ASIO_STANDALONE
@@ -88,21 +88,15 @@ target_sources(
         FILE_SET modules TYPE CXX_MODULES BASE_DIRS module FILES module/asio.ixx
         FILE_SET HEADERS BASE_DIRS include module FILES ${_public_headers} module/asio-gmf.h
 )
-target_compile_features(asio PRIVATE cxx_std_${CMAKE_CXX_STANDARD})
+target_compile_features(asio PRIVATE cxx_std_23)
 set_target_properties(asio PROPERTIES VERIFY_INTERFACE_HEADER_SETS OFF)
 target_link_libraries(asio PUBLIC asio_header)
 
 option(ASIO_IMPORT_STD "Enable 'import std;' support for ASIO module" OFF)
-if(ASIO_IMPORT_STD)
-    if(CMAKE_CXX_STDLIB_MODULES_JSON AND CMAKE_VERSION VERSION_GREATER_EQUAL "4.5.0")
-        target_compile_definitions(asio PUBLIC ASIO_HAS_IMPORT_STD)
-    else()
-        message(STATUS "Build asio with target PROPERTY CXX_MODULE_STD ON")
-        # Tell CMake that we explicitly want `import std`.
-        # This initializes the property CXX_MODULE_STD of asio targets to 1 (requires CMake 3.30+)
-        set_target_properties(asio PROPERTIES CXX_MODULE_STD ON)
-        target_compile_definitions(asio PUBLIC ASIO_HAS_IMPORT_STD)
-    endif()
+if(ASIO_IMPORT_STD AND CMAKE_CXX_STDLIB_MODULES_JSON)
+    target_compile_definitions(asio PRIVATE ASIO_HAS_IMPORT_STD)
+    # NOTE: Errors with ASIO_ENABLE_SSL CK!
+    # FIXME: target_compile_definitions(asio PRIVATE ASIO_ATTACH_TO_GLOBAL_MODULE)
 endif()
 
 if(ASIO_ENABLE_SSL)

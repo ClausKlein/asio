@@ -2,7 +2,7 @@ name: asio CI
 
 on:
   push:
-    branches: [ master, citest-*, feature/module* ]
+    branches: [ master, citest-* ]
   workflow_dispatch:
 
 permissions:
@@ -318,7 +318,7 @@ jobs:
       CXX: ${{ matrix.compiler }}
       CXXFLAGS: -std=${{ matrix.cxx-std }} ${{ matrix.cxx-stdlib }} ${{ matrix.optim-level }} -Wall -Wextra ${{ matrix.no-deprecated }} ${{ matrix.select-reactor }} ${{ matrix.handler-tracking }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install autotools
         if: startsWith(matrix.runs-on, 'macos')
         run: brew install automake

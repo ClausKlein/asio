@@ -22,7 +22,7 @@ jobs:
         build_type: [debug, release]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
@@ -30,8 +30,8 @@ jobs:
       - name: Setup build environment
         uses: lukka/get-cmake@latest
         with:
-          cmakeVersion: "^4.3.4"
-          # (e.g., matching any 4.x.x version equal to or greater than 4.3.4, but below 5.0.0)
+          cmakeVersion: "^4.5.1"
+          # (e.g., matching any 4.x.x version equal to or greater than 4.5.1, but below 5.0.0)
           ninjaVersion: "~1.13.0"
           # (matching >= 1.13.0 and < 1.14.0)
 
@@ -71,7 +71,7 @@ jobs:
   #       build_type: [debug, release]
   #
   #   steps:
-  #   - uses: actions/checkout@v4
+  #   - uses: actions/checkout@v6
   #   - uses: msys2/setup-msys2@v2
   #     with:
   #       release: false
