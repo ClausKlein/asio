@@ -104,7 +104,7 @@ install test: build ## install and test
 format:  ## Format all files
 	git ls-files ::*.cmake ::*CMakeLists.txt | xargs gersemi -i --line-length 102 \
   --no-warn-about-unknown-commands
-	clang-format -i include/asio/detail/std/*.hpp module/asio-gmf.h CMakePresets.json
+	clang-format -i include/asio/detail/std/*.hpp module/asio.ixx module/asio-gmf.h CMakePresets.json
 
 # Helper targets
 .PHONY: env info

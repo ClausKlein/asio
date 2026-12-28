@@ -1,12 +1,14 @@
 module;
 
-#include <cstddef> // offsetof
-#include <string.h> // strerror_r
+#ifdef ASIO_ATTACH_TO_GLOBAL_MODULE
+# include <cstddef> // offsetof
+# include <cstring> // strerror_r
+#endif
 
 #include "asio-gmf.h"
 
 #ifdef _MSC_VER
-#   pragma warning(disable:4180)
+# pragma warning(disable : 4180)
 #endif
 
 export module asio;
@@ -16,14 +18,15 @@ import std;
 #define ASIO_IN_MODULE_PURVIEW
 
 #ifdef _MSC_VER
-#	pragma comment(lib, "asio.lib")
+# pragma comment(lib, "asio.lib")
 #endif
 
 #ifdef ASIO_ATTACH_TO_GLOBAL_MODULE
-extern "C++" {
+extern "C++"
+{
 #endif
 
-export {
+  export {
 #include "asio.hpp"
 
 #include "asio/ts/buffer.hpp"
@@ -49,23 +52,28 @@ export {
 #include "asio/experimental/use_promise.hpp"
 
 #if defined(ASIO_USE_SSL)
-#	include <asio/ssl.hpp>
+# include <asio/ssl.hpp>
 #endif
-} // export
+  } // export
 
 #include "asio/impl/src.hpp"
+
+#if defined(ASIO_USE_SSL)
+# include "asio/ssl/impl/src.hpp"
+#endif
 
 #ifdef ASIO_ATTACH_TO_GLOBAL_MODULE
 } // extern "C++"
 #endif
 
 // FIXME: g++-15 error: sorry, unimplemented: private module fragment
-// TODO: clang++ error: module directive lines are not allowed on lines controlled by preprocessor conditionals
+// TODO: clang++ error: module directive lines are not allowed on lines
+// controlled by preprocessor conditionals
 // XXX #ifndef __GNUC__
 // XXX module :private;
 // XXX #endif
 // XXX #include "asio/impl/src.hpp"
-
-#if defined(ASIO_USE_SSL)
-#	include "asio/ssl/impl/src.hpp"
-#endif
+// XXX
+// XXX #if defined(ASIO_USE_SSL)
+// XXX # include "asio/ssl/impl/src.hpp"
+// XXX #endif

@@ -49,10 +49,10 @@ const int verify_fail_if_no_peer_cert = implementation_defined;
 /// @ref verify_peer is set.
 const int verify_client_once = implementation_defined;
 #else
-const int verify_none = SSL_VERIFY_NONE;
-const int verify_peer = SSL_VERIFY_PEER;
-const int verify_fail_if_no_peer_cert = SSL_VERIFY_FAIL_IF_NO_PEER_CERT;
-const int verify_client_once = SSL_VERIFY_CLIENT_ONCE;
+inline constexpr int verify_none = SSL_VERIFY_NONE;
+inline constexpr int verify_peer = SSL_VERIFY_PEER;
+inline constexpr int verify_fail_if_no_peer_cert = SSL_VERIFY_FAIL_IF_NO_PEER_CERT;
+inline constexpr int verify_client_once = SSL_VERIFY_CLIENT_ONCE;
 #endif
 
 } // namespace ssl

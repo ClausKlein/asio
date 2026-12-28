@@ -68,8 +68,8 @@ set(_public_headers include/asio.hpp ${_asio_headers})
 list(FILTER _public_headers EXCLUDE REGEX [=[.*/detail/.*\.hpp]=])
 list(FILTER _public_headers EXCLUDE REGEX [=[.*/impl/.*\.hpp]=])
 
-# Optional SSL support (can be controlled via -DASIO_ENABLE_SSL=OFF to disable)
-option(ASIO_ENABLE_SSL "Enable SSL support for ASIO module" OFF)
+# Optional SSL support (can be controlled via -D ASIO_ENABLE_SSL=OFF to disable)
+option(ASIO_ENABLE_SSL "Enable SSL support for ASIO module" ON)
 if(NOT ASIO_ENABLE_SSL)
     list(FILTER _public_headers EXCLUDE REGEX [=[.*/ssl.*\.hpp]=])
 endif()
@@ -94,15 +94,15 @@ target_compile_definitions(
     PUBLIC #
         ASIO_DISABLE_BOOST_CONTEXT_FIBER
         ASIO_NO_DEPRECATED
-        ASIO_SEPARATE_COMPILATION
         ASIO_STANDALONE
+        # XXX NO! ASIO_SEPARATE_COMPILATION
 )
 
 option(ASIO_IMPORT_STD "Enable 'import std;' support for ASIO module" OFF)
+option(ASIO_ATTACH_TO_GLOBAL_MODULE "Enable 'extern \"C++\" block for ASIO module" OFF)
 if(ASIO_IMPORT_STD AND CMAKE_CXX_STDLIB_MODULES_JSON)
     target_compile_definitions(asio PRIVATE ASIO_HAS_IMPORT_STD)
-    if(NOT ASIO_ENABLE_SSL)
-        # TODO(CK): Errors with ASIO_ENABLE_SSL
+    if(ASIO_ATTACH_TO_GLOBAL_MODULE)
         target_compile_definitions(asio PRIVATE ASIO_ATTACH_TO_GLOBAL_MODULE)
     endif()
 endif()

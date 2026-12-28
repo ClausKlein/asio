@@ -20,6 +20,7 @@
 
 #if defined(ASIO_HAS_LOCAL_SOCKETS)
 
+#include "asio/detail/std/cstddef.hpp"
 #include "asio/detail/std/cstring.hpp"
 #include "asio/detail/socket_ops.hpp"
 #include "asio/detail/throw_error.hpp"
