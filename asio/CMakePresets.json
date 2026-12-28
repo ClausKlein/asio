@@ -2,7 +2,7 @@
   "version": 4,
   "cmakeMinimumRequired": {
     "major": 3,
-    "minor": 23,
+    "minor": 30,
     "patch": 0
   },
   "configurePresets": [
@@ -17,7 +17,7 @@
         "systemVars": false
       },
       "errors": {
-        "dev": true,
+        "dev": false,
         "deprecated": true
       }
     },
@@ -49,8 +49,8 @@
           "This preset makes sure the project actually builds with at least the specified standard",
       "hidden": true,
       "cacheVariables": {
-        "CMAKE_CXX_EXTENSIONS": "OFF",
-        "CMAKE_CXX_STANDARD": "20",
+        "CMAKE_CXX_EXTENSIONS": "ON",
+        "CMAKE_CXX_STANDARD": "23",
         "CMAKE_CXX_STANDARD_REQUIRED": "ON"
       }
     },

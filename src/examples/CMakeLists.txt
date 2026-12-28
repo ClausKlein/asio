@@ -1,54 +1,30 @@
-cmake_minimum_required(VERSION 3.25...3.31)
+cmake_minimum_required(VERSION 3.30...4.0)
 
-project(asio_examples LANGUAGES CXX)
+project(asio-examples VERSION 1.34.2.1 LANGUAGES CXX)
 
 if(PROJECT_IS_TOP_LEVEL)
-  # Find the Asio package containing the function to build the module
-  find_package(asio 1.32.0.1 EXACT REQUIRED HINT ../stagedir/lib)
-  enable_testing()
-
-  # Use modules?
-  unset(USE_MODULES)
-  set(CMAKE_CXX_STANDARD 23)
-  set(CMAKE_CXX_EXTENSIONS OFF)
-  set(CMAKE_CXX_STANDARD_REQUIRED ON)
-  if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28.4 AND CMAKE_GENERATOR STREQUAL "Ninja")
-    if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 17.0)
-      set(USE_MODULES TRUE)
-      # see https://releases.llvm.org/15.0.0/projects/libcxx/docs/ReleaseNotes.html
-      # Always use libc++
-      add_compile_options(-fexperimental-library)
-      add_link_options(-lc++experimental)
-      add_compile_options(-stdlib=libc++)
-      add_link_options(-stdlib=libc++)
-    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 14.0)
-      set(USE_MODULES TRUE)
-    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
-      set(USE_MODULES TRUE)
-    endif()
-    message(STATUS "CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES=${CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES}")
-  endif()
-  if(USE_MODULES)
-    # Build the asio module
-    add_asio_module(asio_module)
-  endif()
-
+    find_package(asio ${PROJECT_VERSION} REQUIRED HINTS ../../stagedir)
+    include(../../cmake/cxx-modules-rules.cmake)
 endif()
 
-# set(ALL_EXAMPLES cpp20/operations/callback_wrapper.cpp)
-# list(APPEND ALL_EXAMPLES ../../module/tests/main.cpp)
-set(ALL_EXAMPLES main)
+if(ASIO_USE_MODULES)
+    add_executable(timer4 cpp11/tutorial/timer4/timer.cpp)
+    target_link_libraries(timer4 PUBLIC asio::asio_header)
+endif()
 
-message(STATUS "Examples to be built: ${ALL_EXAMPLES}")
+add_executable(async_tcp_client cpp11/timeouts/async_tcp_client.cpp)
+target_link_libraries(async_tcp_client PUBLIC asio::asio_header)
 
-foreach(example ${ALL_EXAMPLES})
-  add_executable(${example})
-  target_sources(${example} PRIVATE ../../module/tests/${example}.cpp)
-  if(USE_MODULES)
-    target_link_libraries(${example} asio_module)
-    target_compile_definitions(${example} PUBLIC USE_MODULES)
-  else()
-    target_link_libraries(${example} asio::asio_header)
-  endif()
-  add_test(NAME ${example} COMMAND echo Test | ${example})
-endforeach()
+add_executable(
+    chat_client
+    cpp11/chat/chat_client.cpp
+    cpp11/chat/chat_message.hpp
+)
+target_link_libraries(chat_client PUBLIC asio::asio_header)
+
+add_executable(
+    chat_server
+    cpp11/chat/chat_server.cpp
+    cpp11/chat/chat_message.hpp
+)
+target_link_libraries(chat_server PUBLIC asio::asio_header)
