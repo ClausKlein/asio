@@ -79,7 +79,7 @@
       "configurePreset": "dev",
       "jobs": 12,
       "targets": [
-        "all_verify_interface_header_sets"
+        "spell-check"
       ]
     }
   ],

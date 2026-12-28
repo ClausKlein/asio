@@ -1,6 +1,7 @@
 #!/bin/sh
 #
-# git ls-files '::*.md' '::*.cmake' '::*CMakeLists.txt' '::*.json' '::*.cmake.in'
+# git ls-files '::*.md' '::*.cmake' '::*CMakeLists.txt' '::*.json' '::*.cmake.in' ::module*
+#
 #
 files='
 ../.github/workflows/cmake.yml
@@ -25,6 +26,7 @@ README.md
 asio.pc.cmake
 cmake/AddUninstallTarget.cmake
 cmake/coverage.cmake
+cmake/cxx-modules-rules.cmake
 cmake/dev-mode.cmake
 cmake/docs-ci.cmake
 cmake/docs.cmake
@@ -39,10 +41,11 @@ cmake/spell.cmake
 cmake/variables.cmake
 cmake/windows-set-path.cmake
 module/asio.cppm
+module/tests/CMakeLists.txt
 module/tests/main.hpp
 module/tests/main.cpp
-module/tests/CMakeLists.txt
 src/tests/CMakeLists.txt
+src/examples/CMakeLists.txt
 '
 
 tar czvf .cmakefiles.tgz ${files}

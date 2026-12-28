@@ -1,4 +1,4 @@
-#ifdef USE_MODULES
+#ifdef ASIO_HAS_MODULES
 #    ifdef HAS_STDLIB_MODULES
 import std;
 import std.compat;

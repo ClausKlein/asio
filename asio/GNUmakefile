@@ -29,7 +29,7 @@ test:
 
 .init: requirements.txt .CMakeUserPresets.json
 	perl -p -e 's/<hostSystemName>/${hostSystemName}/;' .CMakeUserPresets.json > CMakeUserPresets.json
-	-pip3 install --upgrade -r requirements.txt
+	# -pip3 install --upgrade -r requirements.txt
 	touch .init
 
 clean:
