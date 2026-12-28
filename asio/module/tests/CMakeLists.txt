@@ -4,7 +4,7 @@ project(asio_moddule_examples LANGUAGES CXX)
 
 if(PROJECT_IS_TOP_LEVEL)
     # Find the Asio package containing the function to build the module
-    find_package(asio 1.38.0.1 EXACT REQUIRED HINT ../../stagedir/lib)
+    find_package(asio 1.40.0.1 EXACT REQUIRED HINT ../../stagedir/lib)
     enable_testing()
 
     include(../../cmake/cxx-modules-rules.cmake)

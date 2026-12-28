@@ -9,7 +9,7 @@ include(../../cmake/windows-set-path.cmake OPTIONAL)
 # ---- Dependencies ----
 
 if(PROJECT_IS_TOP_LEVEL)
-    find_package(asio 1.38.0.1 EXACT REQUIRED)
+    find_package(asio 1.40.0.1 EXACT REQUIRED)
     enable_testing()
 endif()
 

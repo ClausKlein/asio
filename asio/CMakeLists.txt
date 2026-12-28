@@ -8,7 +8,7 @@ endif()
 
 project(
     asio
-    VERSION 1.38.0.1
+    VERSION 1.40.0.1
     DESCRIPTION "Asio C++ Library"
     HOMEPAGE_URL "http://think-async.com/Asio/"
     LANGUAGES CXX
@@ -42,7 +42,7 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 set(CMAKE_DEBUG_POSTFIX D)
 
-# FIXME: include(cmake/cxx-modules-rules.cmake)
+# FIXME(CK): include(cmake/cxx-modules-rules.cmake)
 
 # ---- add dependency libraries ----
 
