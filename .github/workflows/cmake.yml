@@ -13,13 +13,13 @@ on:
 
 jobs:
   lint:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
+        with: {python-version: "3.13"}
 
       - name: Install codespell
         run: pip3 install codespell
@@ -27,7 +27,7 @@ jobs:
       # - name: Lint
       #   if: always()
       #   working-directory: asio
-      #   run: cmake -D FORMAT_COMMAND=clang-format-18 -P cmake/lint.cmake || echo ignored
+      #   run: cmake -D FORMAT_COMMAND=clang-format-23 -P cmake/lint.cmake || echo ignored
 
       - name: Spell check
         if: always()
@@ -37,7 +37,7 @@ jobs:
   coverage:
     needs: [lint]
 
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     # To enable coverage, delete the last line from the conditional below and
     # edit the "<name>" placeholder to your GitHub name.
@@ -46,7 +46,7 @@ jobs:
     if: github.repository_owner == '<name>'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Install LCov
         run: sudo apt-get update -q
@@ -69,23 +69,24 @@ jobs:
         run: cmake --build build/coverage -t coverage
 
       - name: Submit to codecov.io
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v6
         with:
           file: build/coverage/coverage.info
 
   sanitize:
     needs: [lint]
 
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
-    env: {CXX: clang++-18}
+    env: {CXX: clang++}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Setup ninja build toolchain
         uses: aminya/setup-cpp@v1
         with:
+          compiler: llvm
           ninja: true
 
       - name: Configure
@@ -113,12 +114,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, ubuntu-24.04, windows-2022]
+        os: [macos-latest, ubuntu-latest, windows-latest]
 
     runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Setup ninja build toolchain
         uses: aminya/setup-cpp@v1
@@ -127,39 +128,39 @@ jobs:
           ninja: true
 
       - name: Install static analyzers
-        if: matrix.os == 'ubuntu-24.04'
+        if: matrix.os == 'ubuntu-latest'
         run: |
           # Not used! sudo apt-get install cppcheck -y -q
           wget https://apt.llvm.org/llvm.sh
           chmod +x llvm.sh
-          sudo ./llvm.sh 20 all
+          sudo ./llvm.sh 23 all
           sudo update-alternatives --install \
             /usr/bin/clang-tidy clang-tidy \
-            /usr/bin/clang-tidy-20 150
+            /usr/bin/clang-tidy-23 150
 
-      - name: Install llvm-20
+      - name: Install llvm-23
         if: startsWith(matrix.os, 'macos')
         run: |
-          brew install llvm@20
+          brew install llvm@23
           echo 'export PATH="/opt/homebrew/opt/llvm/bin:$PATH"' >> /Users/runner/.envrc
           echo 'export LDFLAGS="-L/opt/homebrew/opt/llvm/lib"' >> /Users/runner/.envrc
           echo 'export CPPFLAGS="-L/opt/homebrew/opt/llvm/include"' >> /Users/runner/.envrc
 
       # see https://github.com/mathstuf/cxx-modules-sandbox/blob/master/.github/workflows/cmake.yml
       - name: Visual Studio toolchain environment
-        if: matrix.os == 'windows-2022'
+        if: matrix.os == 'windows-latest'
         uses: TheMrMilchmann/setup-msvc-dev@v1
         with:
           arch: x64
 
       # # see https://github.com/marketplace/actions/enable-developer-command-prompt
       # - uses: ilammy/msvc-dev-cmd@v1
-      #   if: matrix.os == 'windows-2022'
+      #   if: matrix.os == 'windows-latest'
       #   with:
       #     vsversion: 2022
 
       - name: Configure windows
-        if: matrix.os == 'windows-2022'
+        if: matrix.os == 'windows-latest'
         working-directory: asio
         run: |
           Add-Content "$env:GITHUB_ENV" 'UseMultiToolTask=true'
@@ -167,19 +168,19 @@ jobs:
           cmake --preset=ci-windows
 
       - name: Configure macos
-        if: matrix.os == 'macos-15'
+        if: matrix.os == 'macos-latest'
         working-directory: asio
         shell: bash
         run: |
           source /Users/runner/.envrc
           which clang++ && clang++ --version
-          CXX=$(brew --prefix llvm@20)/bin/clang++ cmake --preset=ci-macos
+          CXX=$(brew --prefix llvm@23)/bin/clang++ cmake --preset=ci-macos
 
       - name: Configure ubuntu
-        if: matrix.os == 'ubuntu-24.04'
+        if: matrix.os == 'ubuntu-latest'
         working-directory: asio
         env:
-          CXX: clang++-18
+          CXX: clang++-23
         run: cmake --preset=ci-ubuntu
 
       - name: Build
@@ -198,7 +199,7 @@ jobs:
     # Deploy docs only when builds succeed
     needs: [sanitize, test]
 
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     # To enable, first you have to create an orphaned gh-pages branch:
     #
@@ -216,10 +217,10 @@ jobs:
       && github.repository_owner == '<name>'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
+        with: {python-version: "3.13"}
 
       - name: Install m.css dependencies
         run: pip3 install ninja jinja2 Pygments

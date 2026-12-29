@@ -31,7 +31,7 @@ namespace ssl = asio::ssl;
 using tcp = asio::ip::tcp;
 using std::error_code;
 
-inline void fail(error_code ec, char const* what)
+inline void fail(error_code ec, char const* /* what */)
 {
     if(ec == ssl::error::make_error_code(net::ssl::error::stream_truncated))
         return;

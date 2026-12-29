@@ -24,15 +24,15 @@ test-driver
 /*.hpp
 ### cmake-init generated:
 .git
-.github/
+.cache/
 .idea/
 .vs/
 .vscode/
 .init
 build/
 cmake-build-*/
+compile_commands.json
 stagedir/
-prefix/
 CMakeLists.txt.user
 CMakeUserPresets.json
 tags
