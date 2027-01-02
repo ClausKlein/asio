@@ -20,9 +20,32 @@
 
 #include "asio/detail/push_options.hpp"
 
+#ifdef ASIO_HAS_CONCEPTS
+# include <concepts>
+#endif
+
 namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
+
+#ifdef ASIO_HAS_CONCEPTS
+
+template <typename T>
+inline constexpr bool is_executor_class_v =
+  requires(T t) {
+    { t.context()          };
+    { t.on_work_started()  };
+    { t.on_work_finished() };
+    { t.dispatch()         };
+    { t.post()             };
+    { t.defer()            };
+  };
+
+template <typename T>
+struct is_executor_class
+  : integral_constant<bool, is_executor_class_v<T>> {};
+
+#else
 
 struct executor_memfns_base
 {
@@ -110,6 +133,8 @@ struct is_executor_class
       sizeof(defer_memfn_helper<T>(0)) != 1>
 {
 };
+
+#endif
 
 template <typename T>
 struct is_executor

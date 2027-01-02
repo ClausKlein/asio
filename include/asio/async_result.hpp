@@ -20,6 +20,10 @@
 
 #include "asio/detail/push_options.hpp"
 
+#ifdef ASIO_HAS_CONCEPTS
+# include <concepts>
+#endif
+
 namespace asio {
 ASIO_INLINE_NAMESPACE_BEGIN
 namespace detail {
@@ -491,6 +495,21 @@ struct async_completion
 
 namespace detail {
 
+#ifdef ASIO_HAS_CONCEPTS
+
+template <typename CompletionToken, ASIO_COMPLETION_SIGNATURE... Signatures>
+inline constexpr bool async_result_has_initiate_memfn_v =
+  requires(async_result<decay_t<CompletionToken>, Signatures...> ar){
+    { ar.initate() };
+  };
+
+template <typename CompletionToken,
+    ASIO_COMPLETION_SIGNATURE... Signatures>
+struct async_result_has_initiate_memfn
+  : integral_constant<bool, !async_result_has_initiate_memfn_v<CompletionToken, Signatures...>>
+{};
+#else
+
 struct async_result_memfns_base
 {
   void initiate();
@@ -524,6 +543,8 @@ struct async_result_has_initiate_memfn
     >(0)) != 1>
 {
 };
+
+#endif
 
 } // namespace detail
 
@@ -667,7 +688,7 @@ void_or_deduced async_initiate(
 template <typename CompletionToken,
     ASIO_COMPLETION_SIGNATURE... Signatures,
     typename Initiation, typename... Args>
-inline auto async_initiate(Initiation&& initiation,
+ASIO_ALWAYS_INLINE auto async_initiate(Initiation&& initiation,
     type_identity_t<CompletionToken>& token, Args&&... args)
   -> decltype(enable_if_t<
     enable_if_t<
@@ -689,7 +710,7 @@ inline auto async_initiate(Initiation&& initiation,
 template <
     ASIO_COMPLETION_SIGNATURE... Signatures,
     typename CompletionToken, typename Initiation, typename... Args>
-inline auto async_initiate(Initiation&& initiation,
+ASIO_ALWAYS_INLINE auto async_initiate(Initiation&& initiation,
     CompletionToken&& token, Args&&... args)
   -> decltype(enable_if_t<
     enable_if_t<
@@ -711,7 +732,7 @@ inline auto async_initiate(Initiation&& initiation,
 template <typename CompletionToken,
     ASIO_COMPLETION_SIGNATURE... Signatures,
     typename Initiation, typename... Args>
-inline typename enable_if_t<
+ASIO_ALWAYS_INLINE typename enable_if_t<
     !enable_if_t<
       detail::are_completion_signatures<Signatures...>::value,
       detail::async_result_has_initiate_memfn<
@@ -735,7 +756,7 @@ async_initiate(Initiation&& initiation,
 
 template <ASIO_COMPLETION_SIGNATURE... Signatures,
     typename CompletionToken, typename Initiation, typename... Args>
-inline typename enable_if_t<
+ASIO_ALWAYS_INLINE typename enable_if_t<
     !enable_if_t<
       detail::are_completion_signatures<Signatures...>::value,
       detail::async_result_has_initiate_memfn<
