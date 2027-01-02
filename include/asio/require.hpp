@@ -381,7 +381,7 @@ ASIO_INLINE_VARIABLE constexpr ASIO_VERSIONED_NAME(require_fn)::impl require{};
 #else // defined(ASIO_HAS_INLINE_VARIABLES)
 namespace {
 
-ASIO_INLINE_VARIABLE constexpr const ASIO_VERSIONED_NAME(require_fn)::impl&
+static constexpr const ASIO_VERSIONED_NAME(require_fn)::impl&
   require = ASIO_VERSIONED_NAME(require_fn)::static_instance<>::instance;
 
 } // namespace
